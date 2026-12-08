@@ -2,7 +2,7 @@
 // KONFIGURASI KONEKSI REALTIME GOOGLE SHEETS
 // ============================================================
 const CONFIG = {
-  APPS_SCRIPT_URL: "AKfycbz6C57Iio55YSEPDWr0huaEkWTQu1RZ-MTabp18RyU4T83VwGQ-1TbwmtjyfZmC37NQeg",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz6C57Iio55YSEPDWr0huaEkWTQu1RZ-MTabp18RyU4T83VwGQ-1TbwmtjyfZmC37NQeg/exec",
   REFRESH_INTERVAL_MS: 20000 // Auto-refresh data live setiap 20 detik
 };
 
