@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda - Sistem Pengaduan Dinkes HST</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Sistem Pengaduan Dinkes HST</h1>
+      <p>Layanan penyampaian keluhan, saran, dan apresiasi pelayanan kesehatan di lingkungan Dinas Kesehatan Kabupaten Hulu Sungai Tengah secara cepat, transparan, dan terpantau realtime.</p>
+      <div class="hero-actions">
+        <a href="buat-pengaduan.html" class="btn btn-white">+ Buat Pengaduan Sekarang</a>
+        <a href="cek-status.html" class="btn btn-outline">Lacak Nomor Tiket</a>
+      </div>
+    </section>
+
+    <!-- Dashboard Ringkas Live -->
+    <div class="live-bar">
+      <span><span class="live-dot"></span><strong>Data Live Realtime</strong> (Terhubung ke Database Dinkes HST)</span>
+      <span id="last-sync">Memuat data...</span>
+    </div>
+
+    <section class="grid-4">
+      <div class="card stat-card stat-total">
+        <h3>Total Pengaduan</h3>
+        <div class="num" id="stat-total">-</div>
+      </div>
+      <div class="card stat-card stat-baru">
+        <h3>Baru Masuk</h3>
+        <div class="num" id="stat-baru">-</div>
+      </div>
+      <div class="card stat-card stat-proses">
+        <h3>Sedang Diproses</h3>
+        <div class="num" id="stat-proses">-</div>
+      </div>
+      <div class="card stat-card stat-selesai">
+        <h3>Selesai Ditindaklanjuti</h3>
+        <div class="num" id="stat-selesai">-</div>
+      </div>
+    </section>
+
+    <!-- Semua Menu Utama -->
+    <h2 style="margin-bottom: 1rem;">Menu Layanan Pengaduan</h2>
+    <section class="grid-3">
+      <a href="buat-pengaduan.html" class="card menu-card">
+        <div>
+          <div class="menu-icon">📝</div>
+          <h3>Buat Pengaduan</h3>
+          <p>Sampaikan laporan pelayanan kesehatan dan dapatkan Nomor Tiket unik otomatis.</p>
+        </div>
+      </a>
+      <a href="cek-status.html" class="card menu-card">
+        <div>
+          <div class="menu-icon">🔍</div>
+          <h3>Cek Status Tiket</h3>
+          <p>Pantau perkembangan penanganan laporan dan baca tanggapan resmi petugas.</p>
+        </div>
+      </a>
+      <a href="statistik.html" class="card menu-card">
+        <div>
+          <div class="menu-icon">📊</div>
+          <h3>Statistik Pengaduan</h3>
+          <p>Lihat grafik distribusi status, kategori aduan, dan tren penyelesaian bulanan.</p>
+        </div>
+      </a>
+      <a href="faq.html" class="card menu-card">
+        <div>
+          <div class="menu-icon">❓</div>
+          <h3>FAQ & Tutorial</h3>
+          <p>Panduan tata cara melapor, ketentuan privasi pelapor, dan alur tindak lanjut.</p>
+        </div>
+      </a>
+      <a href="laporan-monev.html" class="card menu-card">
+        <div>
+          <div class="menu-icon">📑</div>
+          <h3>Laporan Monev</h3>
+          <p>Rekapitulasi hasil Monitoring & Evaluasi pengelolaan pengaduan masyarakat berkala.</p>
+        </div>
+      </a>
+      <a href="https://dinkes.hstkab.go.id/" target="_blank" class="card menu-card" style="border-color: #bae6fd; background: #f0f9ff;">
+        <div>
+          <div class="menu-icon">🌐</div>
+          <h3>Website Utama Dinkes HST</h3>
+          <p>Kembali ke portal informasi resmi Dinas Kesehatan Kabupaten Hulu Sungai Tengah.</p>
+        </div>
+      </a>
+    </section>
+
+    <!-- Tutorial Singkat -->
+    <section class="card">
+      <h2 style="margin-bottom: 1.1rem;">Tutorial Singkat Alur Pengaduan</h2>
+      <div class="grid-4" style="margin-bottom: 0;">
+        <div class="step-box">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Isi Formulir</strong>
+            <p style="font-size:0.88rem; color:var(--muted);">Buka menu <em>Buat Pengaduan</em>, pilih kategori layanan, dan jelaskan kronologi aduan.</p>
+          </div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Simpan Nomor Tiket</strong>
+            <p style="font-size:0.88rem; color:var(--muted);">Sistem otomatis menerbitkan kode tiket unik (contoh: <code>ADU-202612-4821</code>).</p>
+          </div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Verifikasi & Proses</strong>
+            <p style="font-size:0.88rem; color:var(--muted);">Tim pengelola Dinkes HST memverifikasi dan meneruskan aduan ke bidang/unit terkait.</p>
+          </div>
+        </div>
+        <div class="step-box">
+          <div class="step-num">4</div>
+          <div>
+            <strong>Cek Hasil Berkala</strong>
+            <p style="font-size:0.88rem; color:var(--muted);">Masukkan nomor tiket di menu <em>Cek Status</em> untuk melihat progres hingga <strong>Selesai</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    renderLayout('beranda');
+
+    async function updateDashboard() {
+      try {
+        const res = await fetchLiveStats();
+        if (res.success) {
+          document.getElementById('stat-total').textContent = res.summary.total;
+          document.getElementById('stat-baru').textContent = res.summary.baru;
+          document.getElementById('stat-proses').textContent = res.summary.proses;
+          document.getElementById('stat-selesai').textContent = res.summary.selesai;
+          document.getElementById('last-sync').textContent = "Update: " + new Date().toLocaleTimeString('id-ID');
+        }
+      } catch (e) {
+        document.getElementById('last-sync').textContent = "Gagal memuat data live";
+      }
+    }
+
+    updateDashboard();
+    setInterval(updateDashboard, CONFIG.REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>
