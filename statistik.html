@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistik Pengaduan - Sistem Pengaduan Dinkes HST</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <main class="container">
+    <div style="margin-bottom: 1.25rem;">
+      <h1 style="color: var(--primary-dark);">Statistik Pengaduan Masyarakat</h1>
+      <div class="live-bar" style="margin-top: 0.35rem;">
+        <span><span class="live-dot"></span>Grafik terhubung langsung dengan Google Sheets secara realtime</span>
+        <span id="sync-time">Memuat...</span>
+      </div>
+    </div>
+
+    <section class="grid-4">
+      <div class="card stat-card stat-total"><h3>Total Masuk</h3><div class="num" id="s-total">0</div></div>
+      <div class="card stat-card stat-baru"><h3>Baru Masuk</h3><div class="num" id="s-baru">0</div></div>
+      <div class="card stat-card stat-proses"><h3>Sedang Diproses</h3><div class="num" id="s-proses">0</div></div>
+      <div class="card stat-card stat-selesai"><h3>Selesai</h3><div class="num" id="s-selesai">0</div></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Proporsi Status Penyelesaian</h3>
+        <canvas id="chartStatus" height="230"></canvas>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Pengaduan Berdasarkan Kategori</h3>
+        <canvas id="chartKategori" height="230"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-bottom: 1rem;">Tren Pengaduan Bulanan</h3>
+      <canvas id="chartBulan" height="110"></canvas>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    renderLayout('statistik');
+    let statusChart, kategoriChart, bulanChart;
+
+    async function loadCharts() {
+      try {
+        const res = await fetchLiveStats();
+        if (!res.success) return;
+
+        document.getElementById('s-total').textContent = res.summary.total;
+        document.getElementById('s-baru').textContent = res.summary.baru;
+        document.getElementById('s-proses').textContent = res.summary.proses;
+        document.getElementById('s-selesai').textContent = res.summary.selesai;
+        document.getElementById('sync-time').textContent = "Sinkron: " + new Date().toLocaleTimeString('id-ID');
+
+        // 1. Chart Status
+        const statusData = [res.summary.baru, res.summary.proses, res.summary.selesai];
+        if (statusChart) {
+          statusChart.data.datasets[0].data = statusData;
+          statusChart.update();
+        } else {
+          statusChart = new Chart(document.getElementById('chartStatus'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Baru Masuk', 'Sedang Diproses', 'Selesai'],
+              datasets: [{ data: statusData, backgroundColor: ['#d97706', '#0284c7', '#15803d'] }]
+            }
+          });
+        }
+
+        // 2. Chart Kategori
+        const katLabels = Object.keys(res.perKategori);
+        const katVals = Object.values(res.perKategori);
+        if (kategoriChart) {
+          kategoriChart.data.labels = katLabels;
+          kategoriChart.data.datasets[0].data = katVals;
+          kategoriChart.update();
+        } else {
+          kategoriChart = new Chart(document.getElementById('chartKategori'), {
+            type: 'bar',
+            data: {
+              labels: katLabels,
+              datasets: [{ label: 'Jumlah Laporan', data: katVals, backgroundColor: '#0f766e' }]
+            },
+            options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+          });
+        }
+
+        // 3. Chart Bulanan
+        const blnLabels = Object.keys(res.perBulan).sort();
+        const blnVals = blnLabels.map(k => res.perBulan[k]);
+        if (bulanChart) {
+          bulanChart.data.labels = blnLabels;
+          bulanChart.data.datasets[0].data = blnVals;
+          bulanChart.update();
+        } else {
+          bulanChart = new Chart(document.getElementById('chartBulan'), {
+            type: 'line',
+            data: {
+              labels: blnLabels,
+              datasets: [{
+                label: 'Total Pengaduan Masuk',
+                data: blnVals,
+                borderColor: '#0369a1',
+                backgroundColor: 'rgba(3, 105, 161, 0.15)',
+                fill: true,
+                tension: 0.3
+              }]
+            }
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    loadCharts();
+    setInterval(loadCharts, CONFIG.REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>

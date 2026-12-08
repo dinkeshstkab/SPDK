@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Status Tiket - Sistem Pengaduan Dinkes HST</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container" style="max-width: 780px;">
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h1 style="color: var(--primary-dark); margin-bottom: 0.35rem;">Lacak Status Pengaduan</h1>
+      <p style="color: var(--muted); margin-bottom: 1.25rem;">Masukkan nomor tiket pengaduan Anda untuk memantau status penanganan secara realtime.</p>
+
+      <form id="track-form" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <input type="text" id="input-tiket" class="form-control" style="flex: 1; min-width: 220px; text-transform: uppercase;" placeholder="Contoh: ADU-202612-4821" required>
+        <button type="submit" class="btn btn-primary" id="btn-cek">🔍 Cek Status</button>
+      </form>
+    </div>
+
+    <div id="track-alert" class="card" style="display: none; background: #fef2f2; border-color: #fecaca; color: #991b1b;"></div>
+
+    <div id="track-result" class="card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem;">
+        <div>
+          <span style="font-size: 0.85rem; color: var(--muted);">Nomor Tiket</span>
+          <h2 id="res-tiket" style="color: var(--primary-dark);">-</h2>
+        </div>
+        <span id="res-badge" class="badge">-</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1rem; font-size: 0.92rem;">
+        <div><strong>Tanggal Lapor:</strong> <span id="res-tanggal">-</span></div>
+        <div><strong>Pelapor:</strong> <span id="res-nama">-</span></div>
+        <div><strong>Kategori:</strong> <span id="res-kategori">-</span></div>
+        <div><strong>Unit Tujuan:</strong> <span id="res-unit">-</span></div>
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <strong>Judul Pengaduan:</strong>
+        <p id="res-judul" style="margin-top: 0.25rem; font-weight: 600;">-</p>
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <strong>Uraian Laporan:</strong>
+        <p id="res-uraian" style="margin-top: 0.25rem; color: var(--muted); white-space: pre-line;">-</p>
+      </div>
+
+      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.1rem;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--selesai); font-weight: 700; margin-bottom: 0.35rem;">
+          <span>TANGGAPAN / TINDAK LANJUT PETUGAS DINKES HST</span>
+          <span id="res-update">-</span>
+        </div>
+        <p id="res-tanggapan" style="color: var(--text);">-</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    renderLayout('cek');
+
+    async function cariTiket(kode) {
+      if (!kode) return;
+      const alertBox = document.getElementById('track-alert');
+      const resultBox = document.getElementById('track-result');
+      const btn = document.getElementById('btn-cek');
+
+      alertBox.style.display = 'none';
+      resultBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = "Mencari...";
+
+      try {
+        const req = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=track&tiket=${encodeURIComponent(kode)}&t=${Date.now()}`);
+        const res = await req.json();
+
+        if (res.success) {
+          const d = res.data;
+          document.getElementById('res-tiket').textContent = d.tiket;
+          document.getElementById('res-tanggal').textContent = d.tanggal + " WITA";
+          document.getElementById('res-nama').textContent = d.nama;
+          document.getElementById('res-kategori').textContent = d.kategori;
+          document.getElementById('res-unit').textContent = d.unitTujuan;
+          document.getElementById('res-judul').textContent = d.judul;
+          document.getElementById('res-uraian').textContent = d.uraian;
+          document.getElementById('res-tanggapan').textContent = d.tanggapan;
+          document.getElementById('res-update').textContent = "Update: " + d.updateTerakhir;
+
+          const badge = document.getElementById('res-badge');
+          badge.textContent = d.status;
+          badge.className = "badge " + (
+            d.status === "Selesai" ? "badge-selesai" :
+            d.status === "Sedang Diproses" ? "badge-proses" : "badge-baru"
+          );
+
+          resultBox.style.display = 'block';
+        } else {
+          alertBox.textContent = res.message;
+          alertBox.style.display = 'block';
+        }
+      } catch (e) {
+        alertBox.textContent = "Gagal terhubung ke server database.";
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 Cek Status";
+      }
+    }
+
+    document.getElementById('track-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      cariTiket(document.getElementById('input-tiket').value.trim());
+    });
+
+    // Otomatis cek jika parameter ?tiket= ada di URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTiket = urlParams.get('tiket');
+    if (paramTiket) {
+      document.getElementById('input-tiket').value = paramTiket;
+      cariTiket(paramTiket);
+    }
+  </script>
+</body>
+</html>

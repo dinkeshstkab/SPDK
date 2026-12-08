@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Monev - Sistem Pengaduan Dinkes HST</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <div style="margin-bottom: 1.5rem;">
+      <h1 style="color: var(--primary-dark); margin-bottom: 0.35rem;">Laporan Monitoring & Evaluasi (Monev)</h1>
+      <p style="color: var(--muted);">Rekapitulasi berkala pengelolaan pengaduan dan tindak lanjut perbaikan layanan di lingkungan Dinas Kesehatan Kabupaten Hulu Sungai Tengah.</p>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Periode</th>
+              <th>Total Masuk</th>
+              <th>Selesai</th>
+              <th>Rata-rata Waktu</th>
+              <th>Ringkasan Tindak Lanjut Perbaikan</th>
+              <th>Dokumen</th>
+            </tr>
+          </thead>
+          <tbody id="monev-body">
+            <tr><td colspan="6" style="text-align:center;">Memuat data laporan monev...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    renderLayout('monev');
+
+    async function loadMonev() {
+      const tbody = document.getElementById('monev-body');
+      try {
+        const req = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=monev&t=${Date.now()}`);
+        const res = await req.json();
+
+        if (res.success && res.data.length > 0) {
+          tbody.innerHTML = res.data.map(row => `
+            <tr>
+              <td><strong>${row.periode}</strong></td>
+              <td>${row.totalMasuk}</td>
+              <td><span class="badge badge-selesai">${row.selesai}</span></td>
+              <td>${row.rataWaktu}</td>
+              <td>${row.ringkasan}</td>
+              <td>${row.link && row.link !== '#' ? `<a href="${row.link}" target="_blank" class="btn btn-primary" style="padding:0.35rem 0.7rem;font-size:0.82rem;">Unduh PDF</a>` : '<span style="color:var(--muted);">Arsip Internal</span>'}</td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada data publikasi Monev pada sheet Monev.</td></tr>`;
+        }
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#991b1b;">Gagal memuat data Monev.</td></tr>`;
+      }
+    }
+
+    loadMonev();
+  </script>
+</body>
+</html>

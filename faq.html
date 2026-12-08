@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ & Tutorial - Sistem Pengaduan Dinkes HST</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container" style="max-width: 860px;">
+    <h1 style="color: var(--primary-dark); margin-bottom: 0.4rem;">Panduan & Pertanyaan Umum (FAQ)</h1>
+    <p style="color: var(--muted); margin-bottom: 1.5rem;">Informasi tata cara penggunaan Sistem Pengaduan Dinas Kesehatan Kabupaten Hulu Sungai Tengah.</p>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 1rem;">Tutorial Langkah Demi Langkah</h2>
+      <ol style="padding-left: 1.25rem; display: grid; gap: 0.65rem;">
+        <li><strong>Buka Menu Buat Pengaduan:</strong> Klik navigasi <em>Buat Pengaduan</em> pada bagian atas halaman.</li>
+        <li><strong>Lengkapi Data & Kronologi:</strong> Isi nama lengkap, nomor WhatsApp aktif, pilih kategori serta unit tujuan, lalu uraikan peristiwa secara jelas.</li>
+        <li><strong>Dapatkan Nomor Tiket:</strong> Setelah menekan tombol kirim, sistem langsung menerbitkan kode tiket format <code>ADU-YYYYMM-XXXX</code>. Gunakan tombol <em>Salin</em> atau <em>Cetak Bukti</em>.</li>
+        <li><strong>Pantau Secara Berkala:</strong> Buka halaman <em>Cek Status</em>, masukkan nomor tiket Anda, dan lihat status terkini (<strong>Baru Masuk</strong> &rarr; <strong>Sedang Diproses</strong> &rarr; <strong>Selesai</strong>) beserta jawaban resmi petugas.</li>
+      </ol>
+    </div>
+
+    <details open>
+      <summary>Apakah identitas pelapor aman dan dirahasiakan?</summary>
+      <p>Ya. Nomor telepon/WhatsApp dan data identitas lengkap pelapor hanya dapat diakses oleh admin pengelola pengaduan Dinkes HST. Pada fitur pencarian publik (Cek Status), nama pelapor otomatis disamarkan.</p>
+    </details>
+
+    <details>
+      <summary>Berapa lama waktu penyelesaian pengaduan?</summary>
+      <p>Verifikasi awal dilakukan maksimal 1x24 jam hari kerja. Tindak lanjut penyelesaian bergantung pada kompleksitas substansi aduan, dengan standar penyelesaian antara 2 hingga 5 hari kerja.</p>
+    </details>
+
+    <details>
+      <summary>Bagaimana jika saya lupa nomor tiket pengaduan?</summary>
+      <p>Silakan hubungi meja layanan informasi/pengaduan Dinas Kesehatan Kabupaten Hulu Sungai Tengah dengan menyebutkan nama dan tanggal pelaporan agar petugas dapat membantu menelusuri tiket Anda.</p>
+    </details>
+
+    <details>
+      <summary>Apakah sistem ini terhubung dengan pengelolaan SP4N-LAPOR!?</summary>
+      <p>Ya, seluruh pengaduan yang masuk dicatat dalam register pengelolaan pengaduan Dinkes HST sebagai bahan evaluasi peningkatan mutu pelayanan publik dan tindak lanjut SP4N-LAPOR!.</p>
+    </details>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>renderLayout('faq');</script>
+</body>
+</html>

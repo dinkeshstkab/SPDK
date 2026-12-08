@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Petugas - Sistem Pengaduan Dinkes HST</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <!-- Login PIN -->
+    <div id="login-box" class="card" style="max-width: 420px; margin: 2rem auto;">
+      <h2 style="color: var(--primary-dark); margin-bottom: 0.4rem;">Login Petugas Pengaduan</h2>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem;">Masukkan PIN Pengelola Dinkes HST (diverifikasi langsung di server Google).</p>
+      <div class="form-group">
+        <input type="password" id="admin-pin" class="form-control" placeholder="Masukkan PIN Rahasia">
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()">Masuk Panel</button>
+    </div>
+
+    <!-- Tabel Kelola Pengaduan -->
+    <div id="admin-panel" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h1 style="color: var(--primary-dark);">Panel Tindak Lanjut Pengaduan</h1>
+        <button class="btn btn-primary" onclick="fetchAdminData()">🔄 Muat Ulang</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiket & Tanggal</th>
+                <th>Pelapor & Kontak</th>
+                <th>Kategori & Judul</th>
+                <th>Status</th>
+                <th>Tanggapan Resmi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    renderLayout('admin');
+    let currentPin = "";
+
+    async function loginAdmin() {
+      currentPin = document.getElementById('admin-pin').value.trim();
+      if (!currentPin) return alert("Masukkan PIN terlebih dahulu.");
+      await fetchAdminData();
+    }
+
+    async function fetchAdminData() {
+      const req = await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "admin_list", pin: currentPin })
+      });
+      const res = await req.json();
+
+      if (!res.success) {
+        alert(res.message);
+        return;
+      }
+
+      document.getElementById('login-box').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'block';
+
+      document.getElementById('admin-tbody').innerHTML = res.data.map(item => `
+        <tr>
+          <td><strong>${item.tiket}</strong><br><small style="color:var(--muted);">${item.tanggal}</small></td>
+          <td>${item.nama}<br><small>${item.kontak}</small></td>
+          <td><small style="color:var(--primary);font-weight:600;">${item.kategori}</small><br><strong>${item.judul}</strong><br><small>${item.uraian}</small></td>
+          <td>
+            <select id="st-${item.tiket}" class="form-control" style="min-width:145px;">
+              <option value="Baru Masuk" ${item.status === 'Baru Masuk' ? 'selected' : ''}>Baru Masuk</option>
+              <option value="Sedang Diproses" ${item.status === 'Sedang Diproses' ? 'selected' : ''}>Sedang Diproses</option>
+              <option value="Selesai" ${item.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+            </select>
+          </td>
+          <td>
+            <textarea id="tg-${item.tiket}" rows="2" class="form-control" style="min-width:220px;">${item.tanggapan || ''}</textarea>
+          </td>
+          <td>
+            <button class="btn btn-primary" onclick="simpanUpdate('${item.tiket}')">Simpan</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function simpanUpdate(tiket) {
+      const status = document.getElementById(`st-${tiket}`).value;
+      const tanggapan = document.getElementById(`tg-${tiket}`).value;
+
+      const req = await fetch(CONFIG.APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "admin_update", pin: currentPin, tiket, status, tanggapan })
+      });
+      const res = await req.json();
+      alert(res.message);
+      if (res.success) fetchAdminData();
+    }
+  </script>
+</body>
+</html>
