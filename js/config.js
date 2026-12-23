@@ -8,6 +8,8 @@ const CONFIG = {
 
 // Navbar & Footer Otomatis di Semua Halaman
 function renderLayout(activePage) {
+  if (document.querySelector("header.navbar")) return;
+
   const navHTML = `
     <header class="navbar">
       <div class="nav-container">
@@ -22,7 +24,7 @@ function renderLayout(activePage) {
           <a href="statistik.html" class="${activePage === 'statistik' ? 'active' : ''}">Statistik</a>
           <a href="faq.html" class="${activePage === 'faq' ? 'active' : ''}">FAQ & Tutorial</a>
           <a href="laporan-monev.html" class="${activePage === 'monev' ? 'active' : ''}">Laporan Monev</a>
-          <a href="https://dinkes.hstkab.go.id/" class="btn-web-utama" target="_blank" rel="noopener">
+          <a href="https://dinkes.hstkab.go.id/" class="btn-web-utama" target="_blank" rel="noopener noreferrer">
             &larr; Kembali ke Web Utama
           </a>
         </nav>
@@ -34,7 +36,7 @@ function renderLayout(activePage) {
     <footer>
       <p><strong>Sistem Pengaduan Dinas Kesehatan Kabupaten Hulu Sungai Tengah</strong></p>
       <p>Kanal Layanan Aspirasi & Pengaduan Masyarakat Terintegrasi | 
-         <a href="https://dinkes.hstkab.go.id/" target="_blank">dinkes.hstkab.go.id</a> | 
+         <a href="https://dinkes.hstkab.go.id/" target="_blank" rel="noopener noreferrer">dinkes.hstkab.go.id</a> | 
          <a href="admin.html">Akses Petugas</a>
       </p>
     </footer>
@@ -46,6 +48,12 @@ function renderLayout(activePage) {
 
 // Ambil Statistik Live dari Google Sheets
 async function fetchLiveStats() {
-  const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=stats&t=${Date.now()}`);
-  return await res.json();
+  try {
+    const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=stats&t=${Date.now()}`);
+    if (!res.ok) throw new Error("Gagal mengambil data statistik.");
+    return await res.json();
+  } catch (err) {
+    console.error("fetchLiveStats error:", err);
+    return { success: false, message: "Gagal terhubung ke server database." };
+  }
 }
