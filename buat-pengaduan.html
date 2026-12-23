@@ -13,6 +13,9 @@
       <p style="color: var(--muted); margin-bottom: 1.5rem;">Identitas pelapor dilindungi kerahasiaannya. Pastikan data diisi dengan benar.</p>
 
       <form id="pengaduan-form">
+        <!-- Honeypot anti-spam (tersembunyi dari pengguna manusia) -->
+        <input type="text" id="hp_field" name="hp_field" style="display:none" tabindex="-1" autocomplete="off">
+
         <div class="grid-2" style="margin-bottom: 0;">
           <div class="form-group">
             <label for="nama">Nama Lengkap Pelapor *</label>
@@ -60,6 +63,16 @@
           <textarea id="uraian" rows="5" class="form-control" required placeholder="Jelaskan kronologi, waktu kejadian, dan lokasi secara jelas..."></textarea>
         </div>
 
+        <!-- Upload Gambar Bukti (Opsional / Tidak Wajib) -->
+        <div class="form-group">
+          <label for="lampiran">Bukti Foto <span style="color: var(--muted); font-weight: 400;">(Opsional, JPG/PNG/WEBP, maks. 5 MB)</span></label>
+          <input type="file" id="lampiran" class="form-control" accept="image/jpeg,image/png,image/webp">
+          <div id="preview-wrapper" style="display: none; margin-top: 0.75rem;">
+            <img id="preview-img" src="" alt="Preview bukti foto" style="max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--border); display: block; margin-bottom: 0.4rem;">
+            <button type="button" onclick="hapusGambar()" style="background: none; border: none; color: #dc2626; cursor: pointer; font-size: 0.85rem; padding: 0;">✕ Hapus gambar</button>
+          </div>
+        </div>
+
         <button type="submit" class="btn btn-primary" id="btn-submit" style="width: 100%; padding: 0.85rem;">
           Kirim Pengaduan & Dapatkan Nomor Tiket
         </button>
@@ -90,14 +103,82 @@
   <script>
     renderLayout('buat');
 
+    const fileInput = document.getElementById('lampiran');
+    const previewWrapper = document.getElementById('preview-wrapper');
+    const previewImg = document.getElementById('preview-img');
+
+    // Tampilkan preview saat pelapor memilih gambar
+    fileInput.addEventListener('change', function() {
+      const file = this.files[0];
+      if (!file) {
+        previewWrapper.style.display = 'none';
+        return;
+      }
+
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        alert("Format file harus JPG, PNG, atau WEBP.");
+        hapusGambar();
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Ukuran gambar maksimal 5 MB.");
+        hapusGambar();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        previewImg.src = evt.target.result;
+        previewWrapper.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function hapusGambar() {
+      fileInput.value = '';
+      previewImg.src = '';
+      previewWrapper.style.display = 'none';
+    }
+
     document.getElementById('pengaduan-form').addEventListener('submit', async function(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-submit');
       btn.disabled = true;
       btn.textContent = "Sedang mengirim ke server...";
 
+      let lampiran = null;
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Ukuran gambar maksimal 5 MB.");
+          btn.disabled = false;
+          btn.textContent = "Kirim Pengaduan & Dapatkan Nomor Tiket";
+          return;
+        }
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          lampiran = {
+            fileName: file.name,
+            mimeType: file.type,
+            base64: base64
+          };
+        } catch (err) {
+          alert("Gagal membaca file gambar. Silakan coba pilih ulang.");
+          btn.disabled = false;
+          btn.textContent = "Kirim Pengaduan & Dapatkan Nomor Tiket";
+          return;
+        }
+      }
+
       const payload = {
         action: "create",
+        hp_field: document.getElementById('hp_field').value,
         nama: document.getElementById('nama').value,
         kontak: document.getElementById('kontak').value,
         kategori: document.getElementById('kategori').value,
@@ -105,6 +186,10 @@
         judul: document.getElementById('judul').value,
         uraian: document.getElementById('uraian').value
       };
+
+      if (lampiran) {
+        payload.lampiran = lampiran;
+      }
 
       try {
         const response = await fetch(CONFIG.APPS_SCRIPT_URL, {
