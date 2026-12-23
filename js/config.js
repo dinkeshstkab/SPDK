@@ -37,7 +37,6 @@ function renderLayout(activePage) {
       <p><strong>Sistem Pengaduan Dinas Kesehatan Kabupaten Hulu Sungai Tengah</strong></p>
       <p>Kanal Layanan Aspirasi & Pengaduan Masyarakat Terintegrasi | 
          <a href="https://dinkes.hstkab.go.id/" target="_blank" rel="noopener noreferrer">dinkes.hstkab.go.id</a> | 
-         <a href="admin.html">Akses Petugas</a>
       </p>
     </footer>
   `;
