@@ -13,7 +13,7 @@
       <p style="color: var(--muted); margin-bottom: 1.25rem;">Masukkan nomor tiket pengaduan Anda untuk memantau status penanganan secara realtime.</p>
 
       <form id="track-form" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-        <input type="text" id="input-tiket" class="form-control" style="flex: 1; min-width: 220px; text-transform: uppercase;" placeholder="Contoh: ADU-202612-4821" required>
+        <input type="text" id="input-tiket" class="form-control" style="flex: 1; min-width: 220px; text-transform: uppercase;" placeholder="Contoh: DK2612-48" autocomplete="off" required>
         <button type="submit" class="btn btn-primary" id="btn-cek">🔍 Cek Status</button>
       </form>
     </div>
@@ -47,11 +47,11 @@
       </div>
 
       <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.1rem;">
-        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--selesai); font-weight: 700; margin-bottom: 0.35rem;">
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem; font-size: 0.82rem; color: var(--selesai); font-weight: 700; margin-bottom: 0.35rem;">
           <span>TANGGAPAN / TINDAK LANJUT PETUGAS DINKES HST</span>
           <span id="res-update">-</span>
         </div>
-        <p id="res-tanggapan" style="color: var(--text);">-</p>
+        <p id="res-tanggapan" style="color: var(--text); white-space: pre-line;">-</p>
       </div>
     </div>
   </main>
@@ -60,8 +60,15 @@
   <script>
     renderLayout('cek');
 
+    function formatWaktuWita(tgl) {
+      const str = String(tgl || "-").trim();
+      return str.toUpperCase().includes("WITA") || str === "-" ? str : `${str} WITA`;
+    }
+
     async function cariTiket(kode) {
-      if (!kode) return;
+      const kodeBersih = String(kode || "").trim().toUpperCase();
+      if (!kodeBersih) return;
+
       const alertBox = document.getElementById('track-alert');
       const resultBox = document.getElementById('track-result');
       const btn = document.getElementById('btn-cek');
@@ -72,20 +79,20 @@
       btn.textContent = "Mencari...";
 
       try {
-        const req = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=track&tiket=${encodeURIComponent(kode)}&t=${Date.now()}`);
+        const req = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=track&tiket=${encodeURIComponent(kodeBersih)}&t=${Date.now()}`);
         const res = await req.json();
 
         if (res.success) {
           const d = res.data;
           document.getElementById('res-tiket').textContent = d.tiket;
-          document.getElementById('res-tanggal').textContent = d.tanggal + " WITA";
+          document.getElementById('res-tanggal').textContent = formatWaktuWita(d.tanggal);
           document.getElementById('res-nama').textContent = d.nama;
           document.getElementById('res-kategori').textContent = d.kategori;
           document.getElementById('res-unit').textContent = d.unitTujuan;
           document.getElementById('res-judul').textContent = d.judul;
           document.getElementById('res-uraian').textContent = d.uraian;
           document.getElementById('res-tanggapan').textContent = d.tanggapan;
-          document.getElementById('res-update').textContent = "Update: " + d.updateTerakhir;
+          document.getElementById('res-update').textContent = "Update: " + formatWaktuWita(d.updateTerakhir);
 
           const badge = document.getElementById('res-badge');
           badge.textContent = d.status;
@@ -100,7 +107,7 @@
           alertBox.style.display = 'block';
         }
       } catch (e) {
-        alertBox.textContent = "Gagal terhubung ke server database.";
+        alertBox.textContent = "Gagal terhubung ke server database. Silakan coba beberapa saat lagi.";
         alertBox.style.display = 'block';
       } finally {
         btn.disabled = false;
@@ -110,15 +117,16 @@
 
     document.getElementById('track-form').addEventListener('submit', function(e) {
       e.preventDefault();
-      cariTiket(document.getElementById('input-tiket').value.trim());
+      cariTiket(document.getElementById('input-tiket').value);
     });
 
     // Otomatis cek jika parameter ?tiket= ada di URL
     const urlParams = new URLSearchParams(window.location.search);
     const paramTiket = urlParams.get('tiket');
     if (paramTiket) {
-      document.getElementById('input-tiket').value = paramTiket;
-      cariTiket(paramTiket);
+      const cleaned = paramTiket.trim().toUpperCase();
+      document.getElementById('input-tiket').value = cleaned;
+      cariTiket(cleaned);
     }
   </script>
 </body>
