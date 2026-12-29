@@ -3,55 +3,174 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cek Status Tiket - Sistem Pengaduan Dinkes HST</title>
+  <title>Cek Status Pengaduan - Sistem Pengaduan Dinkes HST</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+    .step-item {
+      text-align: center;
+      padding: 0.85rem 0.5rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .step-item.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .step-item.done {
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+    .detail-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+    .detail-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+    .detail-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text, #0f172a);
+      word-break: break-word;
+    }
+    .tanggapan-box {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-light);
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .badge-baru { background: #e0f2fe; color: #075985; }
+    .badge-proses { background: #fef3c7; color: #92400e; }
+    .badge-selesai { background: #dcfce7; color: #166534; }
+    @media (max-width: 640px) {
+      .detail-grid, .progress-steps { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <main class="container" style="max-width: 780px;">
-    <div class="card" style="margin-bottom: 1.5rem;">
-      <h1 style="color: var(--primary-dark); margin-bottom: 0.35rem;">Lacak Status Pengaduan</h1>
-      <p style="color: var(--muted); margin-bottom: 1.25rem;">Masukkan nomor tiket pengaduan Anda untuk memantau status penanganan secara realtime.</p>
+    <div class="card">
+      <h1 style="color: var(--primary-dark); margin-bottom: 0.35rem;">Cek Status Pengaduan</h1>
+      <p style="color: var(--muted); margin-bottom: 1.25rem;">
+        Masukkan nomor tiket Anda (contoh: <strong>DK2612-48</strong>) untuk memantau progres tindak lanjut.
+      </p>
 
       <form id="track-form" style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-        <input type="text" id="input-tiket" class="form-control" style="flex: 1; min-width: 220px; text-transform: uppercase;" placeholder="Contoh: DK2612-48" autocomplete="off" required>
-        <button type="submit" class="btn btn-primary" id="btn-cek">🔍 Cek Status</button>
+        <input
+          type="text"
+          id="input-tiket"
+          class="form-control"
+          required
+          placeholder="Masukkan Nomor Tiket"
+          style="flex: 1; min-width: 220px; text-transform: uppercase;"
+        >
+        <button type="submit" id="btn-cek" class="btn btn-primary">🔍 Cek Status</button>
       </form>
     </div>
 
-    <div id="track-alert" class="card" style="display: none; background: #fef2f2; border-color: #fecaca; color: #991b1b;"></div>
+    <!-- Pesan Error / Tidak Ditemukan -->
+    <div class="card" id="error-box" style="display: none; border-left: 4px solid #dc2626; color: #991b1b;">
+      <strong id="error-text">Nomor tiket tidak ditemukan.</strong>
+    </div>
 
-    <div id="track-result" class="card" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem;">
+    <!-- Hasil Pencarian Tiket -->
+    <div class="card" id="result-box" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
         <div>
-          <span style="font-size: 0.85rem; color: var(--muted);">Nomor Tiket</span>
-          <h2 id="res-tiket" style="color: var(--primary-dark);">-</h2>
+          <div class="detail-label">NOMOR TIKET</div>
+          <h2 id="res-tiket" style="color: var(--primary-dark); margin: 0;">-</h2>
         </div>
-        <span id="res-badge" class="badge">-</span>
+        <span id="res-badge" class="status-badge badge-baru">Baru Masuk</span>
       </div>
 
-      <div class="grid-2" style="margin-bottom: 1rem; font-size: 0.92rem;">
-        <div><strong>Tanggal Lapor:</strong> <span id="res-tanggal">-</span></div>
-        <div><strong>Pelapor:</strong> <span id="res-nama">-</span></div>
-        <div><strong>Kategori:</strong> <span id="res-kategori">-</span></div>
-        <div><strong>Unit Tujuan:</strong> <span id="res-unit">-</span></div>
+      <!-- Progres 3 Tahap -->
+      <div class="progress-steps">
+        <div class="step-item" id="step-baru">1. Baru Masuk</div>
+        <div class="step-item" id="step-proses">2. Sedang Diproses</div>
+        <div class="step-item" id="step-selesai">3. Selesai</div>
       </div>
 
-      <div style="margin-bottom: 1rem;">
-        <strong>Judul Pengaduan:</strong>
-        <p id="res-judul" style="margin-top: 0.25rem; font-weight: 600;">-</p>
-      </div>
-
-      <div style="margin-bottom: 1.25rem;">
-        <strong>Uraian Laporan:</strong>
-        <p id="res-uraian" style="margin-top: 0.25rem; color: var(--muted); white-space: pre-line;">-</p>
-      </div>
-
-      <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1.1rem;">
-        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.35rem; font-size: 0.82rem; color: var(--selesai); font-weight: 700; margin-bottom: 0.35rem;">
-          <span>TANGGAPAN / TINDAK LANJUT PETUGAS DINKES HST</span>
-          <span id="res-update">-</span>
+      <!-- Ringkasan Data Tiket -->
+      <div class="detail-grid">
+        <div class="detail-box">
+          <div class="detail-label">Tanggal Laporan</div>
+          <div class="detail-value" id="res-tanggal">-</div>
         </div>
-        <p id="res-tanggapan" style="color: var(--text); white-space: pre-line;">-</p>
+        <div class="detail-box">
+          <div class="detail-label">Pelapor (Disamarkan)</div>
+          <div class="detail-value" id="res-nama">-</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">Kategori</div>
+          <div class="detail-value" id="res-kategori">-</div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-label">Unit Tujuan</div>
+          <div class="detail-value" id="res-unit">-</div>
+        </div>
+      </div>
+
+      <div class="detail-box" style="margin-top: 0.85rem;">
+        <div class="detail-label">Perihal Pengaduan</div>
+        <div class="detail-value" id="res-judul">-</div>
+      </div>
+
+      <div class="detail-box" style="margin-top: 0.85rem;">
+        <div class="detail-label">Uraian Kejadian</div>
+        <div class="detail-value" id="res-uraian" style="font-weight: 400; white-space: pre-line;">-</div>
+      </div>
+
+      <!-- Tanggapan Resmi (Tanpa Nama Petugas) -->
+      <div class="tanggapan-box">
+        <div class="detail-label" style="color: var(--primary-dark); font-weight: 700;">
+          Tanggapan Resmi Dinas Kesehatan HST
+        </div>
+        <div id="res-tanggapan" style="margin-top: 0.35rem; white-space: pre-line; line-height: 1.55;">-</div>
+        <div id="res-update" style="font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem;">-</div>
+      </div>
+
+      <!-- Tombol Lampiran Bukti (Hanya tampil jika ada lampiranUrl) -->
+      <div id="lampiran-wrapper" style="display: none; margin-top: 1.25rem;">
+        <a
+          id="res-lampiran"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-white"
+          style="border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 0.4rem;"
+        >
+          📎 Lihat Lampiran Bukti
+        </a>
       </div>
     </div>
   </main>
@@ -60,73 +179,101 @@
   <script>
     renderLayout('cek');
 
-    function formatWaktuWita(tgl) {
-      const str = String(tgl || "-").trim();
-      return str.toUpperCase().includes("WITA") || str === "-" ? str : `${str} WITA`;
-    }
+    const form = document.getElementById('track-form');
+    const inputTiket = document.getElementById('input-tiket');
+    const btnCek = document.getElementById('btn-cek');
+    const errorBox = document.getElementById('error-box');
+    const errorText = document.getElementById('error-text');
+    const resultBox = document.getElementById('result-box');
 
-    async function cariTiket(kode) {
-      const kodeBersih = String(kode || "").trim().toUpperCase();
-      if (!kodeBersih) return;
+    function setProgress(status) {
+      const sBaru = document.getElementById('step-baru');
+      const sProses = document.getElementById('step-proses');
+      const sSelesai = document.getElementById('step-selesai');
+      const badge = document.getElementById('res-badge');
 
-      const alertBox = document.getElementById('track-alert');
-      const resultBox = document.getElementById('track-result');
-      const btn = document.getElementById('btn-cek');
+      [sBaru, sProses, sSelesai].forEach(el => el.className = 'step-item');
+      badge.className = 'status-badge';
+      badge.textContent = status;
 
-      alertBox.style.display = 'none';
-      resultBox.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = "Mencari...";
-
-      try {
-        const req = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=track&tiket=${encodeURIComponent(kodeBersih)}&t=${Date.now()}`);
-        const res = await req.json();
-
-        if (res.success) {
-          const d = res.data;
-          document.getElementById('res-tiket').textContent = d.tiket;
-          document.getElementById('res-tanggal').textContent = formatWaktuWita(d.tanggal);
-          document.getElementById('res-nama').textContent = d.nama;
-          document.getElementById('res-kategori').textContent = d.kategori;
-          document.getElementById('res-unit').textContent = d.unitTujuan;
-          document.getElementById('res-judul').textContent = d.judul;
-          document.getElementById('res-uraian').textContent = d.uraian;
-          document.getElementById('res-tanggapan').textContent = d.tanggapan;
-          document.getElementById('res-update').textContent = "Update: " + formatWaktuWita(d.updateTerakhir);
-
-          const badge = document.getElementById('res-badge');
-          badge.textContent = d.status;
-          badge.className = "badge " + (
-            d.status === "Selesai" ? "badge-selesai" :
-            d.status === "Sedang Diproses" ? "badge-proses" : "badge-baru"
-          );
-
-          resultBox.style.display = 'block';
-        } else {
-          alertBox.textContent = res.message;
-          alertBox.style.display = 'block';
-        }
-      } catch (e) {
-        alertBox.textContent = "Gagal terhubung ke server database. Silakan coba beberapa saat lagi.";
-        alertBox.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🔍 Cek Status";
+      if (status === 'Selesai') {
+        sBaru.classList.add('done');
+        sProses.classList.add('done');
+        sSelesai.classList.add('done');
+        badge.classList.add('badge-selesai');
+      } else if (status === 'Sedang Diproses') {
+        sBaru.classList.add('done');
+        sProses.classList.add('active');
+        badge.classList.add('badge-proses');
+      } else {
+        sBaru.classList.add('active');
+        badge.classList.add('badge-baru');
       }
     }
 
-    document.getElementById('track-form').addEventListener('submit', function(e) {
+    async function cariTiket(kode) {
+      const tiket = kode.trim().toUpperCase();
+      if (!tiket) return;
+
+      btnCek.disabled = true;
+      btnCek.textContent = "Mencari...";
+      errorBox.style.display = 'none';
+      resultBox.style.display = 'none';
+
+      try {
+        const url = `${CONFIG.APPS_SCRIPT_URL}?action=track&tiket=${encodeURIComponent(tiket)}`;
+        const response = await fetch(url);
+        const res = await response.json();
+
+        if (res.success && res.data) {
+          const d = res.data;
+          document.getElementById('res-tiket').textContent = d.tiket;
+          document.getElementById('res-tanggal').textContent = `${d.tanggal} WITA`;
+          document.getElementById('res-nama').textContent = d.nama || '-';
+          document.getElementById('res-kategori').textContent = d.kategori || '-';
+          document.getElementById('res-unit').textContent = d.unitTujuan || '-';
+          document.getElementById('res-judul').textContent = d.judul || '-';
+          document.getElementById('res-uraian').textContent = d.uraian || '-';
+          document.getElementById('res-tanggapan').textContent = d.tanggapan || 'Menunggu penelaahan petugas Dinas Kesehatan HST.';
+          document.getElementById('res-update').textContent = `Pembaruan terakhir: ${d.updateTerakhir || d.tanggal} WITA`;
+
+          setProgress(d.status || 'Baru Masuk');
+
+          const lampiranWrapper = document.getElementById('lampiran-wrapper');
+          const lampiranLink = document.getElementById('res-lampiran');
+          if (d.lampiranUrl && d.lampiranUrl.trim() !== '') {
+            lampiranLink.href = d.lampiranUrl;
+            lampiranWrapper.style.display = 'block';
+          } else {
+            lampiranLink.href = '#';
+            lampiranWrapper.style.display = 'none';
+          }
+
+          resultBox.style.display = 'block';
+        } else {
+          errorText.textContent = res.message || "Nomor tiket tidak ditemukan.";
+          errorBox.style.display = 'block';
+        }
+      } catch (err) {
+        errorText.textContent = "Terjadi gangguan koneksi ke server. Silakan coba kembali.";
+        errorBox.style.display = 'block';
+      } finally {
+        btnCek.disabled = false;
+        btnCek.textContent = "🔍 Cek Status";
+      }
+    }
+
+    form.addEventListener('submit', function(e) {
       e.preventDefault();
-      cariTiket(document.getElementById('input-tiket').value);
+      cariTiket(inputTiket.value);
     });
 
-    // Otomatis cek jika parameter ?tiket= ada di URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramTiket = urlParams.get('tiket');
-    if (paramTiket) {
-      const cleaned = paramTiket.trim().toUpperCase();
-      document.getElementById('input-tiket').value = cleaned;
-      cariTiket(cleaned);
+    // Otomatis cari jika URL membawa parameter ?tiket=DKxxxx-xx
+    const params = new URLSearchParams(window.location.search);
+    const tiketDariUrl = params.get('tiket');
+    if (tiketDariUrl) {
+      inputTiket.value = tiketDariUrl.toUpperCase();
+      cariTiket(tiketDariUrl);
     }
   </script>
 </body>
