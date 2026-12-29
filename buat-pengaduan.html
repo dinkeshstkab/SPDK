@@ -42,13 +42,8 @@
           </div>
           <div class="form-group">
             <label for="unitTujuan">Bidang / Unit Tujuan *</label>
-            <select id="unitTujuan" class="form-control" required>
-              <option value="Sekretariat / Umum & Kepegawaian / Keuangan / Perencanaan dan Pelaporan">Sekretariat / Umum & Kepegawaian / Keuangan / Perencanaan dan Pelaporan</option>
-              <option value="Bidang Pelayanan Kesehatan dan Sumber Daya Kesehatan (PKSDK)">Bidang Pelayanan Kesehatan dan Sumber Daya Kesehatan (PKSDK)</option>
-              <option value="Bidang Kesehatan Masyarakat (Kesmas)">Bidang Kesehatan Masyarakat (Kesmas)</option>
-              <option value="Bidang Pencegahan & Pengendalian Penyakit (P2P)">Bidang Pencegahan & Pengendalian Penyakit (P2P)</option>
-              <option value="Bidang Sarana Prasarana dan Alat Kesehatan (SPA)">Bidang Sarana Prasarana dan Alat Kesehatan (SPA)</option>
-              <option value="UPTD Puskesmas / Labkesda / PSC 119">UPTD Puskesmas / Labkesda / PSC 119</option>
+            <select id="unitTujuan" class="form-control" required disabled>
+              <option value="">-- Pilih kategori terlebih dahulu --</option>
             </select>
           </div>
         </div>
@@ -108,6 +103,79 @@
   <script src="js/config.js"></script>
   <script>
     renderLayout('buat');
+
+    // Pemetaan otomatis Kategori Pengaduan -> Bidang / Unit Tujuan
+    const SEMUA_UNIT = [
+      "Sekretariat / Umum & Kepegawaian / Keuangan / Perencanaan dan Pelaporan",
+      "Bidang Pelayanan Kesehatan dan Sumber Daya Kesehatan (PKSDK)",
+      "Bidang Kesehatan Masyarakat (Kesmas)",
+      "Bidang Pencegahan & Pengendalian Penyakit (P2P)",
+      "Bidang Sarana Prasarana dan Alat Kesehatan (SPA)",
+      "UPTD Puskesmas / Labkesda / PSC 119"
+    ];
+
+    const PETA_KATEGORI_UNIT = {
+      "Pelayanan Publik & Administrasi": SEMUA_UNIT,
+      "Saran & Apresiasi": SEMUA_UNIT,
+      "Perizinan & Rekomendasi Kesehatan": [
+        "Bidang Pelayanan Kesehatan dan Sumber Daya Kesehatan (PKSDK)"
+      ],
+      "Kegawatdaruratan (PSC 119)": [
+        "UPTD Puskesmas / Labkesda / PSC 119"
+      ],
+      "Pelayanan Puskesmas / Faskes": [
+        "UPTD Puskesmas / Labkesda / PSC 119",
+        "Bidang Pelayanan Kesehatan dan Sumber Daya Kesehatan (PKSDK)"
+      ],
+      "Sarana, Prasarana & Fasilitas": [
+        "Bidang Sarana Prasarana dan Alat Kesehatan (SPA)",
+        "UPTD Puskesmas / Labkesda / PSC 119",
+        "Sekretariat / Umum & Kepegawaian / Keuangan / Perencanaan dan Pelaporan"
+      ]
+    };
+
+    const kategoriSelect = document.getElementById('kategori');
+    const unitSelect = document.getElementById('unitTujuan');
+
+    function perbaruiOpsiUnit() {
+      const kat = kategoriSelect.value;
+      const daftarUnit = PETA_KATEGORI_UNIT[kat];
+
+      unitSelect.innerHTML = '';
+
+      if (!daftarUnit || daftarUnit.length === 0) {
+        unitSelect.disabled = true;
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- Pilih kategori terlebih dahulu --';
+        unitSelect.appendChild(opt);
+        return;
+      }
+
+      unitSelect.disabled = false;
+
+      if (daftarUnit.length > 1) {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '-- Pilih Bidang / Unit Tujuan --';
+        unitSelect.appendChild(placeholder);
+      }
+
+      daftarUnit.forEach(unit => {
+        const opt = document.createElement('option');
+        opt.value = unit;
+        opt.textContent = unit;
+        unitSelect.appendChild(opt);
+      });
+
+      // Jika hanya ada 1 unit yang cocok, otomatis langsung terpilih
+      if (daftarUnit.length === 1) {
+        unitSelect.value = daftarUnit[0];
+      }
+    }
+
+    kategoriSelect.addEventListener('change', perbaruiOpsiUnit);
+    perbaruiOpsiUnit();
 
     const MAX_FILE_BYTES = 3 * 1024 * 1024; // 3 MB (selaras dengan MAKS_UKURAN_FILE_MB di Code.gs)
     const MAX_DIMENSION = 1600;             // Dimensi sisi terpanjang maks 1600px
