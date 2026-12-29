@@ -36,7 +36,7 @@ function renderLayout(activePage) {
     <footer>
       <p><strong>Sistem Pengaduan Dinas Kesehatan Kabupaten Hulu Sungai Tengah</strong></p>
       <p>Kanal Layanan Aspirasi & Pengaduan Masyarakat Terintegrasi | 
-         <a href="https://dinkes.hstkab.go.id/" target="_blank" rel="noopener noreferrer">dinkes.hstkab.go.id</a> | 
+         <a href="https://dinkes.hstkab.go.id/" target="_blank" rel="noopener noreferrer">dinkes.hstkab.go.id</a>
       </p>
     </footer>
   `;
